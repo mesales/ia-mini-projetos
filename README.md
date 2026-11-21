@@ -1,0 +1,47 @@
+
+# Projetos de Inteligência Artificial
+
+Repositório destinado ao desenvolvimento e armazenamento
+de atividades e projetos de Inteligência Artificial.
+
+## Organização
+
+- projeto1: primeiro projeto.
+- projeto2: segundo projeto.
+- projeto3: terceiro projeto.
+
+## Tecnologias utilizadas
+
+- Python
+- NumPy
+- Pandas
+- Matplotlib
+- Scikit-learn
+- XGBoost
+- PyTorch
+- Torchvision
+
+## Configuração do ambiente
+
+Criar o ambiente virtual:
+
+```bash
+python -m venv .venv
+```
+
+Ativar no Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Instalar as dependências:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+## Autoria
+
+Maria Eduarda
+
