@@ -6,7 +6,7 @@ de atividades e projetos de Inteligência Artificial.
 
 ## Organização
 
-- projeto1: primeiro projeto.
+- projeto1: primeiro projeto (instruções de execução em `Projeto1/README.md`).
 - projeto2: segundo projeto.
 - projeto3: terceiro projeto.
 
