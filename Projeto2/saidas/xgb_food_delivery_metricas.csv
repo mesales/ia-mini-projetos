@@ -1,0 +1,2 @@
+﻿modelo;acuracia_teste;precisao_teste;revocacao_teste;f1_teste;revocacao_classe_rara_teste;acuracia_treino;precisao_treino;revocacao_treino;f1_treino;revocacao_classe_rara_treino;f1_validacao;parametros;tempo_busca_s;tempo_ajuste_cv_s;tempo_treino_s;tempo_predicao_s
+XGBoost;0,4694;0,4065;0,3355;0,3502;0,2;1,0;1,0;1,0;1,0;1,0;0,3455;{'subsample': 0.7, 'n_estimators': 200, 'max_depth': 10, 'learning_rate': 0.2};298,2916;12,3011;3,8902;0,0213

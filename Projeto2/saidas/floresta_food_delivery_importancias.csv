@@ -1,0 +1,49 @@
+﻿atributo;importancia
+total_fulfillment_time_min;0,0949
+net_effective_order_price;0,0798
+estimated_restaurant_net_margin_usd;0,0775
+order_value_usd;0,0738
+logistics_friction_index;0,0689
+estimated_prep_time_min;0,0617
+discount_percentage;0,0534
+discount_applied_usd;0,0503
+actual_delivery_time_min;0,0496
+delivery_fee_ratio;0,0466
+delivery_fee_usd;0,0465
+delivery_speed_km_per_hr;0,0457
+delivery_distance_km;0,0402
+cuisine_category_Burgers & Fast Food;0,0111
+cuisine_category_Japanese & Sushi;0,0104
+cuisine_category_Indonesian & Asian Street Food;0,0095
+cuisine_category_Italian & Pizza;0,0094
+restaurant_price_tier_$$ Moderate;0,0091
+weather_condition_Clear;0,008
+restaurant_price_tier_$ Budget;0,0076
+metro_city_Tokyo;0,0072
+is_peak_hour_True;0,0072
+metro_city_London;0,0071
+weather_condition_Rainy;0,0071
+metro_city_New York;0,0069
+is_peak_hour_False;0,0069
+cuisine_category_Indian & Curries;0,0068
+weather_condition_Cloudy / Fog;0,0068
+cuisine_category_Healthy & Bowls;0,0065
+metro_city_Jakarta;0,0064
+metro_city_Singapore;0,0057
+metro_city_Berlin;0,0055
+metro_city_Paris;0,0053
+order_channel_Takeaway / Pickup;0,0053
+metro_city_Sydney;0,0051
+metro_city_Sao Paulo;0,0051
+cuisine_category_Mexican & Tacos;0,0051
+metro_city_Mumbai;0,0049
+order_channel_Dine-In POS;0,0049
+metro_city_Seoul;0,0046
+customer_spending_tier_Budget-Saver;0,0046
+metro_city_Toronto;0,0041
+customer_spending_tier_Occasional-Promo-Seeker;0,0038
+customer_spending_tier_Mid-Tier-Regular;0,0037
+restaurant_price_tier_$$$ Premium / Fine Dining;0,0035
+weather_condition_Heavy Rain / Storm;0,0033
+customer_spending_tier_High-Roller-Gourmet;0,0013
+order_channel_Online Delivery App;0,0012

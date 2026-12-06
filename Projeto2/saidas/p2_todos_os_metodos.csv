@@ -1,0 +1,15 @@
+﻿conjunto;projeto;modelo;f1_teste;acuracia_teste;revocacao_classe_rara_teste
+diabetes_cdc;I;SVM linear;0,4626;0,8607;0,0
+diabetes_cdc;I;SVM gaussiano;0,5945;0,8458;0,2101
+diabetes_cdc;I;Regressão logística;0,5833;0,8621;0,1583
+diabetes_cdc;I;kNN;0,603;0,8091;0,3179
+diabetes_cdc;II;Árvore de decisão;0,5988;0,8249;0,2664
+diabetes_cdc;II;Floresta aleatória;0,5891;0,8646;0,1642
+diabetes_cdc;II;XGBoost;0,5965;0,8639;0,1788
+food_delivery;I;SVM linear;0,2347;0,5125;0,1714
+food_delivery;I;SVM gaussiano;0,2911;0,4194;0,1143
+food_delivery;I;Regressão logística;0,2372;0,5169;0,0571
+food_delivery;I;kNN;0,3217;0,4138;0,2
+food_delivery;II;Árvore de decisão;0,3277;0,4775;0,0857
+food_delivery;II;Floresta aleatória;0,3004;0,4944;0,0857
+food_delivery;II;XGBoost;0,3502;0,4694;0,2

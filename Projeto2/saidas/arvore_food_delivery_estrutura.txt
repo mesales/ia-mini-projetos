@@ -1,0 +1,22 @@
+|--- total_fulfillment_time_min <= 50.00
+|   |--- estimated_restaurant_net_margin_usd <= 6.17
+|   |   |--- logistics_friction_index <= 5.74
+|   |   |   |--- truncated branch of depth 23
+|   |   |--- logistics_friction_index >  5.74
+|   |   |   |--- class: Neutral-Tolerant-3Star
+|   |--- estimated_restaurant_net_margin_usd >  6.17
+|   |   |--- net_effective_order_price <= 36.88
+|   |   |   |--- truncated branch of depth 19
+|   |   |--- net_effective_order_price >  36.88
+|   |   |   |--- truncated branch of depth 17
+|--- total_fulfillment_time_min >  50.00
+|   |--- total_fulfillment_time_min <= 65.25
+|   |   |--- net_effective_order_price <= 39.90
+|   |   |   |--- truncated branch of depth 6
+|   |   |--- net_effective_order_price >  39.90
+|   |   |   |--- truncated branch of depth 3
+|   |--- total_fulfillment_time_min >  65.25
+|   |   |--- logistics_friction_index <= 6.96
+|   |   |   |--- truncated branch of depth 6
+|   |   |--- logistics_friction_index >  6.96
+|   |   |   |--- truncated branch of depth 2

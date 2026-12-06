@@ -20,5 +20,5 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Projeto 2: fica fora do repositório até ser revisado de forma supervisionada
-Projeto2/
+# Projeto 2: a implementação antiga (não supervisionada) fica só na máquina local, como referência
+Projeto2/_anterior/

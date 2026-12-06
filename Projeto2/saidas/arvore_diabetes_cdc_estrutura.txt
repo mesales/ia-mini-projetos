@@ -1,0 +1,22 @@
+|--- HighBP <= 0.50
+|   |--- GenHlth <= 2.50
+|   |   |--- Age <= 8.50
+|   |   |   |--- truncated branch of depth 18
+|   |   |--- Age >  8.50
+|   |   |   |--- truncated branch of depth 18
+|   |--- GenHlth >  2.50
+|   |   |--- Age <= 5.50
+|   |   |   |--- truncated branch of depth 18
+|   |   |--- Age >  5.50
+|   |   |   |--- truncated branch of depth 18
+|--- HighBP >  0.50
+|   |--- GenHlth <= 2.50
+|   |   |--- BMI <= 29.50
+|   |   |   |--- truncated branch of depth 18
+|   |   |--- BMI >  29.50
+|   |   |   |--- truncated branch of depth 18
+|   |--- GenHlth >  2.50
+|   |   |--- BMI <= 31.50
+|   |   |   |--- truncated branch of depth 18
+|   |   |--- BMI >  31.50
+|   |   |   |--- truncated branch of depth 18

@@ -1,0 +1,9 @@
+﻿conjunto;modelo;acuracia_teste;precisao_teste;revocacao_teste;f1_teste;revocacao_classe_rara_teste;acuracia_treino;precisao_treino;revocacao_treino;f1_treino;revocacao_classe_rara_treino;f1_validacao;parametros;tempo_busca_s;tempo_treino_s;tempo_predicao_s
+diabetes_cdc;Linha de base;0,8607;0,4303;0,5;0,4626;0,0;;;;;;;;;;
+diabetes_cdc;Árvore de decisão;0,8249;0,6112;0,5908;0,5988;0,2664;0,9397;0,9206;0,8146;0,8567;0,6412;0,5995;{'criterion': 'entropy', 'max_depth': 20, 'min_samples_leaf': 1};5,8471;1,1732;0,0636
+diabetes_cdc;Floresta aleatória;0,8646;0,7125;0,5711;0,5891;0,1642;0,9097;0,9164;0,6892;0,746;0,3836;0,5801;{'n_estimators': 500, 'min_samples_leaf': 2, 'max_features': 0.5, 'max_depth': 16};55,9481;58,0035;0,8088
+diabetes_cdc;XGBoost;0,8639;0,7075;0,5768;0,5965;0,1788;0,8768;0,7811;0,6028;0,6336;0,2228;0,6006;{'subsample': 0.8, 'n_estimators': 100, 'max_depth': 6, 'learning_rate': 0.3};40,9253;1,2471;0,0404
+food_delivery;Linha de base;0,5088;0,1272;0,25;0,1686;0,0;;;;;;;;;;
+food_delivery;Árvore de decisão;0,4775;0,3642;0,3197;0,3277;0,0857;0,5922;0,5774;0,4639;0,4964;0,3381;0,381;{'criterion': 'entropy', 'max_depth': None, 'min_samples_leaf': 20};5,8934;0,0847;0,005
+food_delivery;Floresta aleatória;0,4944;0,3861;0,3046;0,3004;0,0857;0,9934;0,9965;0,9659;0,9803;0,8849;0,3276;{'n_estimators': 100, 'min_samples_leaf': 2, 'max_features': 0.3, 'max_depth': None};110,5601;0,5426;0,0308
+food_delivery;XGBoost;0,4694;0,4065;0,3355;0,3502;0,2;1,0;1,0;1,0;1,0;1,0;0,3455;{'subsample': 0.7, 'n_estimators': 200, 'max_depth': 10, 'learning_rate': 0.2};298,2916;3,8902;0,0213

@@ -1,0 +1,3 @@
+﻿conjunto;dif_f1_xgb_menos_floresta;ic95_inf;ic95_sup;dif_acuracia_xgb_menos_floresta;p_mcnemar
+diabetes_cdc;0,0074;0,0025;0,0124;-0,0007;0,3664
+food_delivery;0,0498;0,0134;0,0886;-0,025;0,0175

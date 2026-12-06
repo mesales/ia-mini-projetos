@@ -1,0 +1,47 @@
+﻿atributo;importancia
+total_fulfillment_time_min;0,0361
+weather_condition_Heavy Rain / Storm;0,0269
+customer_spending_tier_Occasional-Promo-Seeker;0,0266
+metro_city_Sydney;0,0264
+metro_city_Berlin;0,0262
+cuisine_category_Indian & Curries;0,0261
+metro_city_Sao Paulo;0,0261
+metro_city_Mumbai;0,0258
+metro_city_Paris;0,0251
+customer_spending_tier_High-Roller-Gourmet;0,0243
+metro_city_Seoul;0,0242
+metro_city_New York;0,0237
+weather_condition_Cloudy / Fog;0,0232
+cuisine_category_Healthy & Bowls;0,0231
+metro_city_Jakarta;0,023
+actual_delivery_time_min;0,0229
+delivery_fee_usd;0,0224
+cuisine_category_Mexican & Tacos;0,0223
+restaurant_price_tier_$$$ Premium / Fine Dining;0,0223
+metro_city_Toronto;0,0222
+customer_spending_tier_Budget-Saver;0,0219
+metro_city_London;0,0217
+cuisine_category_Italian & Pizza;0,0211
+cuisine_category_Indonesian & Asian Street Food;0,0211
+metro_city_Singapore;0,0209
+metro_city_Tokyo;0,0209
+delivery_distance_km;0,0209
+discount_percentage;0,0204
+cuisine_category_Japanese & Sushi;0,0203
+delivery_fee_ratio;0,0201
+discount_applied_usd;0,0198
+delivery_speed_km_per_hr;0,0197
+net_effective_order_price;0,0197
+order_channel_Takeaway / Pickup;0,0191
+weather_condition_Rainy;0,0191
+logistics_friction_index;0,0191
+estimated_restaurant_net_margin_usd;0,019
+order_value_usd;0,019
+restaurant_price_tier_$ Budget;0,0184
+customer_spending_tier_Mid-Tier-Regular;0,0181
+estimated_prep_time_min;0,0177
+cuisine_category_Burgers & Fast Food;0,0175
+is_peak_hour_False;0,0173
+order_channel_Dine-In POS;0,0171
+weather_condition_Clear;0,0159
+restaurant_price_tier_$$ Moderate;0,0153

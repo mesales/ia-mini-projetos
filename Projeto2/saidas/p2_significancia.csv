@@ -1,0 +1,7 @@
+﻿conjunto;melhor_p2;comparado_com;dif_f1;ic95_inf;ic95_sup;dif_acuracia;p_mcnemar
+diabetes_cdc;Árvore de decisão;Floresta aleatória (Projeto II);0,0098;0,0035;0,0161;-0,0397;0,0
+diabetes_cdc;Árvore de decisão;XGBoost (Projeto II);0,0023;-0,0048;0,0095;-0,039;0,0
+diabetes_cdc;Árvore de decisão;kNN (Projeto I);-0,0042;-0,011;0,0026;0,0158;0,0
+food_delivery;XGBoost;Árvore de decisão (Projeto II);0,0225;-0,0219;0,0678;-0,0081;0,5866
+food_delivery;XGBoost;Floresta aleatória (Projeto II);0,0498;0,0134;0,0886;-0,025;0,0175
+food_delivery;XGBoost;kNN (Projeto I);0,0286;-0,0113;0,0665;0,0556;0,0001

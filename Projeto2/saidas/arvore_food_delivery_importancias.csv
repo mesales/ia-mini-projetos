@@ -1,0 +1,33 @@
+﻿atributo;importancia
+total_fulfillment_time_min;0,4158
+logistics_friction_index;0,0905
+discount_percentage;0,066
+order_value_usd;0,051
+net_effective_order_price;0,0448
+delivery_fee_ratio;0,0437
+estimated_prep_time_min;0,0415
+discount_applied_usd;0,0403
+estimated_restaurant_net_margin_usd;0,0351
+actual_delivery_time_min;0,035
+delivery_fee_usd;0,0242
+delivery_speed_km_per_hr;0,0236
+delivery_distance_km;0,0198
+restaurant_price_tier_$$ Moderate;0,0076
+metro_city_New York;0,0066
+cuisine_category_Burgers & Fast Food;0,0065
+weather_condition_Rainy;0,0051
+is_peak_hour_True;0,0045
+cuisine_category_Japanese & Sushi;0,0038
+restaurant_price_tier_$ Budget;0,0035
+metro_city_Sydney;0,0033
+metro_city_Paris;0,0033
+cuisine_category_Mexican & Tacos;0,0032
+is_peak_hour_False;0,0031
+metro_city_London;0,0027
+cuisine_category_Indonesian & Asian Street Food;0,0026
+order_channel_Dine-In POS;0,0026
+metro_city_Sao Paulo;0,0025
+cuisine_category_Healthy & Bowls;0,0025
+metro_city_Singapore;0,0022
+customer_spending_tier_Mid-Tier-Regular;0,002
+order_channel_Takeaway / Pickup;0,0012

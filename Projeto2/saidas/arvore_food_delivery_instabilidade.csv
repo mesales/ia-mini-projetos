@@ -1,0 +1,11 @@
+﻿repeticao;linhas_usadas;raiz;raiz_igual;jaccard_niveis;discordancia_teste;profundidade;folhas
+1;6080;total_fulfillment_time_min;True;1,0;0,3781;30;234
+2;6080;total_fulfillment_time_min;True;0,8;0,3919;23;236
+3;6080;total_fulfillment_time_min;True;0,6;0,3981;25;240
+4;6080;total_fulfillment_time_min;True;1,0;0,3481;25;226
+5;6080;total_fulfillment_time_min;True;0,6;0,4275;26;238
+6;6080;total_fulfillment_time_min;True;0,4286;0,3831;29;236
+7;6080;total_fulfillment_time_min;True;0,8;0,3488;25;234
+8;6080;total_fulfillment_time_min;True;0,5;0,405;22;230
+9;6080;total_fulfillment_time_min;True;0,8;0,3856;21;236
+10;6080;total_fulfillment_time_min;True;0,6667;0,3819;21;238
