@@ -10,7 +10,7 @@ Os dois arquivos já estão nesta pasta; não é preciso baixar nada.
 | Arquivo | Conjunto | Alvo |
 |---|---|---|
 | `dataset_diabetes` | CDC Diabetes Health Indicators, [OpenML 46841](https://www.openml.org/d/46841) (formato ARFF) | `Diabetes_binary` (2 classes) |
-| `dataset_food_delivery.csv` | Food Delivery (Kaggle) | `customer_satisfaction_tier` (4 classes) |
+| `dataset_food_delivery.csv` | Global Food Delivery & Restaurant Market 2026, [Kaggle](https://www.kaggle.com/datasets/luthfimuthathohirin/global-food-delivery-restaurant-market-2026) | `customer_satisfaction_tier` (4 classes) |
 
 ## Como reproduzir
 
