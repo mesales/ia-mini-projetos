@@ -1,0 +1,4 @@
+﻿modelo;discordancia_teste_%;discordancia_max_%;mesma_raiz_%;topo3_igual_%;folhas_media;folhas_dp;raiz_referencia
+Árvore (melhor);4,958;6,157;50,0;60,714;527,85;4,983;HighBP
+Árvore sem limite;15,122;16,355;50,0;60,714;3170,95;23,161;HighBP
+Floresta;1,936;2,004;;;;;

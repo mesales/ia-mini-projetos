@@ -1,0 +1,4 @@
+﻿melhor;comparado_com;dif_F1;IC95_inf;IC95_sup;p_McNemar;significativa
+kNN;SVM linear;0,1404;0,1352;0,1467;0,0;True
+kNN;SVM gaussiano;0,0085;0,0018;0,0158;0,0;True
+kNN;Regressão logística;0,0197;0,0125;0,0272;0,0;True

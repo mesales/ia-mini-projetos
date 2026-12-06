@@ -1,0 +1,3 @@
+﻿dataset;alvo;classes;tipo_alvo;linhas_arquivo;linhas_total;linhas_treino;linhas_teste;colunas_arquivo;colunas_descartadas;atributos_X;n_binária;n_categórica;n_numérica_discreta;n_numérica_contínua;ausentes_X;ausentes_y;ausentes_treino;ausentes_teste
+diabetes_cdc;Diabetes_binary;2;binário;253680;253680;202944;50736;22;0;21;14;0;7;0;0;0;0;0
+food_delivery;customer_satisfaction_tier;4;multiclasse;8000;8000;6400;1600;26;5;20;1;6;1;12;0;0;0;0

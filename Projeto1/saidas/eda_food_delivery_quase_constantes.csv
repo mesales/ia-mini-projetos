@@ -1,0 +1,21 @@
+﻿variavel;valor_mais_frequente;pct_valor_mais_frequente;quase_constante
+order_channel;Online Delivery App;66,0625;False
+is_peak_hour;False;58,73437500000001;False
+weather_condition;Clear;54,796875;False
+restaurant_price_tier;$$ Moderate;43,296875;False
+customer_spending_tier;Budget-Saver;43,28125;False
+discount_percentage;0.0;41,1875;False
+discount_applied_usd;0.0;41,1875;False
+delivery_speed_km_per_hr;0.0;33,9375;False
+delivery_fee_ratio;0.0;33,9375;False
+delivery_fee_usd;0.0;33,9375;False
+delivery_distance_km;0.0;33,9375;False
+actual_delivery_time_min;0.0;33,9375;False
+cuisine_category;Burgers & Fast Food;22,359375;False
+metro_city;New York;12,53125;False
+logistics_friction_index;0.2;11,8125;False
+estimated_prep_time_min;8;6,265625;False
+total_fulfillment_time_min;16.0;4,515625;False
+order_value_usd;3.5;1,140625;False
+estimated_restaurant_net_margin_usd;-0.21;0,75;False
+net_effective_order_price;3.5;0,234375;False

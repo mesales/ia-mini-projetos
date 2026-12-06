@@ -1,0 +1,34 @@
+﻿variavel;categoria;n;pct;rara
+metro_city;New York;802;12,53125;False
+metro_city;Tokyo;733;11,453125;False
+metro_city;London;663;10,359375;False
+metro_city;Jakarta;661;10,328125;False
+metro_city;Singapore;543;8,484375;False
+metro_city;Paris;488;7,625;False
+metro_city;Berlin;458;7,15625;False
+metro_city;Sydney;454;7,09375;False
+metro_city;Sao Paulo;451;7,046875;False
+metro_city;Mumbai;402;6,281249999999999;False
+metro_city;Seoul;392;6,125;False
+metro_city;Toronto;353;5,515625;False
+cuisine_category;Burgers & Fast Food;1431;22,359375;False
+cuisine_category;Japanese & Sushi;1179;18,421875;False
+cuisine_category;Italian & Pizza;994;15,53125;False
+cuisine_category;Indonesian & Asian Street Food;950;14,84375;False
+cuisine_category;Healthy & Bowls;682;10,65625;False
+cuisine_category;Indian & Curries;650;10,15625;False
+cuisine_category;Mexican & Tacos;514;8,03125;False
+order_channel;Online Delivery App;4228;66,0625;False
+order_channel;Dine-In POS;1244;19,4375;False
+order_channel;Takeaway / Pickup;928;14,499999999999998;False
+restaurant_price_tier;$$ Moderate;2771;43,296875;False
+restaurant_price_tier;$ Budget;2752;43,0;False
+restaurant_price_tier;$$$ Premium / Fine Dining;877;13,703125;False
+weather_condition;Clear;3507;54,796875;False
+weather_condition;Rainy;1405;21,953125;False
+weather_condition;Cloudy / Fog;947;14,796875000000002;False
+weather_condition;Heavy Rain / Storm;541;8,453125;False
+customer_spending_tier;Budget-Saver;2770;43,28125;False
+customer_spending_tier;Mid-Tier-Regular;1664;26,0;False
+customer_spending_tier;Occasional-Promo-Seeker;1358;21,21875;False
+customer_spending_tier;High-Roller-Gourmet;608;9,5;False

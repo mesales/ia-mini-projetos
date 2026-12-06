@@ -1,0 +1,3 @@
+﻿dataset;classe_majoritaria;pct_majoritaria;classe_minoritaria;pct_minoritaria;razao_maior_menor;minoritaria_no_teste;linha_base_classe;linha_base_acuracia;linha_base_f1_macro
+diabetes_cdc;0;86,06669820245979;1;13,933301797540206;6,177049736886777;7069;0;0,8606709239987386;0,4625594525597703
+food_delivery;Satisfied-4Star;50,887499999999996;Dissatisfied-ChurRisk-1to2Star;2,175;23,396551724137932;35;Satisfied-4Star;0,50875;0,16859983429991715

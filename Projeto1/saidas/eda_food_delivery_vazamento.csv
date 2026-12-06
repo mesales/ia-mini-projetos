@@ -1,0 +1,6 @@
+﻿coluna;verificacao;valor;conclusao
+order_id;valores distintos / linhas;1,0;identificador único: não é atributo
+customer_rating;faixas de nota das classes se sobrepõem?;0,0;a nota define a classe: vazamento
+primary_satisfaction_driver;V de Cramér com o alvo;0,23771013095916455;"associação moderada: sozinha não entrega a classe; descarte justificado por ser obtida junto com a avaliação do cliente (não existe no momento da previsão)"
+cot_market_dynamics_rationale;% de textos com o nome da própria classe;100,0;o texto escreve a resposta: vazamento
+confidence_score;amplitude (máx - mín);0,03700000000000003;"quase constante (0.953 a 0.990); metadado da geração dos dados"

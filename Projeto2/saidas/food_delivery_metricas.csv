@@ -1,0 +1,3 @@
+﻿modelo;acuracia_teste;precisao_teste;revocacao_teste;f1_teste;revocacao_classe_rara_teste;acuracia_treino;precisao_treino;revocacao_treino;f1_treino;revocacao_classe_rara_treino;f1_validacao;parametros;tempo_busca_s;tempo_treino_s
+Árvore de decisão;0,4494;0,3553;0,3119;0,3188;0,1429;0,6086;0,5826;0,4818;0,5075;0,3669;0,3636;{'criterion': 'gini', 'max_depth': 20, 'min_samples_leaf': 20};17,2415;0,0884
+Floresta aleatória;0,4875;0,3911;0,3086;0,3085;0,1143;1,0;1,0;1,0;1,0;1,0;0,3311;{'n_estimators': 200, 'min_samples_leaf': 1, 'max_features': 0.3, 'max_depth': None};72,7596;2,2022

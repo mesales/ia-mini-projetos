@@ -1,0 +1,26 @@
+﻿dataset;variavel;escala;n_categorias;categorias_raras;evidencia_ordem;cramer_v;codificacao;colunas_geradas
+diabetes_cdc;HighBP;binária;2;0;-;0,26341254731435354;manter 0/1;1
+diabetes_cdc;HighChol;binária;2;0;-;0,2007228899716932;manter 0/1;1
+diabetes_cdc;CholCheck;binária;2;0;-;0,06536868981349632;manter 0/1;1
+diabetes_cdc;Smoker;binária;2;0;-;0,06136572636897364;manter 0/1;1
+diabetes_cdc;Stroke;binária;2;0;-;0,1063319937041138;manter 0/1;1
+diabetes_cdc;HeartDiseaseorAttack;binária;2;0;-;0,1780001243443659;manter 0/1;1
+diabetes_cdc;PhysActivity;binária;2;0;-;0,11792238539873122;manter 0/1;1
+diabetes_cdc;Fruits;binária;2;0;-;0,04345255741857917;manter 0/1;1
+diabetes_cdc;Veggies;binária;2;0;-;0,05509795323940635;manter 0/1;1
+diabetes_cdc;HvyAlcoholConsump;binária;2;0;-;0,05699535501054717;manter 0/1;1
+diabetes_cdc;AnyHealthcare;binária;2;0;-;0,015932272084282342;manter 0/1;1
+diabetes_cdc;NoDocbcCost;binária;2;0;-;0,03236590096839406;manter 0/1;1
+diabetes_cdc;GenHlth;ordinal;5;0;livro de códigos do BRFSS 2014;0,2996265496742951;já codificada como inteiro (1 a 5);1
+diabetes_cdc;DiffWalk;binária;2;0;-;0,2198217383919318;manter 0/1;1
+diabetes_cdc;Sex;binária;2;0;-;0,03096442175463412;manter 0/1;1
+diabetes_cdc;Age;ordinal;13;0;livro de códigos do BRFSS 2014;0,1863227683140435;já codificada como inteiro (1 a 13);1
+diabetes_cdc;Education;ordinal;6;1;livro de códigos do BRFSS 2014;0,1253055886161928;já codificada como inteiro (1 a 6);1
+diabetes_cdc;Income;ordinal;8;0;livro de códigos do BRFSS 2014;0,16647973762570403;já codificada como inteiro (1 a 8);1
+food_delivery;metro_city;nominal;12;0;sem ordem natural;0,04917717429040782;one-hot (12 colunas);12
+food_delivery;cuisine_category;nominal;7;0;sem ordem natural;0,025969492954161517;one-hot (7 colunas);7
+food_delivery;order_channel;nominal;3;0;sem ordem natural;0,09063203534699855;one-hot (3 colunas);3
+food_delivery;restaurant_price_tier;ordinal;3;0;sustentada pelos dados (Spearman 0.70);0,01571775341565689;inteiro na ordem: $ Budget=0 | $$ Moderate=1 | $$$ Premium / Fine Dining=2;1
+food_delivery;is_peak_hour;binária;2;0;-;0,1061120356768385;converter True/False em 1/0;1
+food_delivery;weather_condition;ordinal;4;0;sustentada pelos dados (Spearman 0.70);0,07844076560400748;inteiro na ordem: Clear=0 | Cloudy / Fog=1 | Rainy=2 | Heavy Rain / Storm=3;1
+food_delivery;customer_spending_tier;ordinal;4;0;sustentada pelos dados (Spearman 0.76);0,017961785222994724;inteiro na ordem: Budget-Saver=0 | Occasional-Promo-Seeker=1 | Mid-Tier-Regular=2 | High-Roller-Gourmet=3;1

@@ -1,0 +1,4 @@
+﻿conjunto;linhas;repetidas_x_y;repetidas_x;perfis_conflitantes;linhas_em_perfis_conflitantes;linhas_teste;teste_com_x_no_treino;pct_teste_com_x_no_treino;teste_com_x_y_no_treino
+total;253680;24206;25772;1566;5218;50736;6836;13,473667612740462;6375
+treino;202944;17498;18580;1082;3423;50736;6836;13,473667612740462;6375
+teste;50736;2023;2140;117;281;50736;6836;13,473667612740462;6375

@@ -1,0 +1,22 @@
+﻿atributo;tipo_pandas;tipo_estatistico;valores_distintos;ausentes
+HighBP;int64;binária;2;0
+HighChol;int64;binária;2;0
+CholCheck;int64;binária;2;0
+BMI;int64;numérica discreta;84;0
+Smoker;int64;binária;2;0
+Stroke;int64;binária;2;0
+HeartDiseaseorAttack;int64;binária;2;0
+PhysActivity;int64;binária;2;0
+Fruits;int64;binária;2;0
+Veggies;int64;binária;2;0
+HvyAlcoholConsump;int64;binária;2;0
+AnyHealthcare;int64;binária;2;0
+NoDocbcCost;int64;binária;2;0
+GenHlth;int64;numérica discreta;5;0
+MentHlth;int64;numérica discreta;31;0
+PhysHlth;int64;numérica discreta;31;0
+DiffWalk;int64;binária;2;0
+Sex;int64;binária;2;0
+Age;int64;numérica discreta;13;0
+Education;int64;numérica discreta;6;0
+Income;int64;numérica discreta;8;0

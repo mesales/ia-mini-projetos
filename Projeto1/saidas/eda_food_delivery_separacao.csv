@@ -1,0 +1,14 @@
+﻿variavel;eta2;ordem_grandeza;selecionada
+actual_delivery_time_min;0,19286639277130488;1;True
+total_fulfillment_time_min;0,17791496417534933;1;True
+delivery_distance_km;0,12413485681196611;0;True
+delivery_fee_usd;0,11106807257299599;0;True
+logistics_friction_index;0,08565621253729848;0;True
+delivery_fee_ratio;0,0442076050164292;-1;False
+estimated_prep_time_min;0,018028411476474437;0;False
+delivery_speed_km_per_hr;0,00640946026480023;0;False
+estimated_restaurant_net_margin_usd;0,001172837827076114;1;False
+net_effective_order_price;0,000689777332066137;1;False
+discount_applied_usd;0,00037886995870177584;0;False
+order_value_usd;0,0003393672534199555;1;False
+discount_percentage;0,00020040907833942465;1;False

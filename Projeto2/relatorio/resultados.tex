@@ -1,0 +1,92 @@
+% Gerado por projeto2.py. Não edite à mão.
+\newcommand{\tabelaTreinoTeste}{
+\begin{tabular}{llcccc}
+\toprule
+Modelo & Conj. & Acur. & Prec. & Rev. & F1 \\
+\midrule
+\multicolumn{6}{l}{\textit{CDC Diabetes}} \\
+Árvore & treino & 0,878 & 0,770 & 0,626 & 0,660 \\
+ & teste & 0,855 & 0,667 & 0,579 & 0,597 \\
+Floresta & treino & 0,953 & 0,972 & 0,832 & 0,885 \\
+ & teste & 0,863 & 0,700 & 0,580 & 0,600 \\
+XGBoost & treino & -- & -- & -- & -- \\
+ & teste & -- & -- & -- & -- \\
+\midrule
+\multicolumn{6}{l}{\textit{Food Delivery}} \\
+Árvore & treino & 0,609 & 0,583 & 0,482 & 0,507 \\
+ & teste & 0,449 & 0,355 & 0,312 & 0,319 \\
+Floresta & treino & 1,000 & 1,000 & 1,000 & 1,000 \\
+ & teste & 0,487 & 0,391 & 0,309 & 0,309 \\
+XGBoost & treino & -- & -- & -- & -- \\
+ & teste & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}}
+
+\newcommand{\tabelaParametros}{
+\begin{tabular}{lp{4.2cm}rr}
+\toprule
+Modelo & Melhores hiperparâmetros & Busca (s) & Treino (s) \\
+\midrule
+\multicolumn{4}{l}{\textit{CDC Diabetes}} \\
+Árvore & crit=entropy, prof=livre, folha=20 & 78 & 0,6 \\
+Floresta & n=100, folha=2, atr=0,50, prof=24 & 105 & 13,4 \\
+XGBoost & (não executado) & -- & -- \\
+\midrule
+\multicolumn{4}{l}{\textit{Food Delivery}} \\
+Árvore & crit=gini, prof=20, folha=20 & 17 & 0,1 \\
+Floresta & n=200, folha=1, atr=0,30, prof=livre & 73 & 2,2 \\
+XGBoost & (não executado) & -- & -- \\
+\bottomrule
+\end{tabular}}
+
+\newcommand{\tabelaComparacao}{
+\begin{tabular}{lcccc}
+\toprule
+Modelo (teste) & Acur. & F1 & Rev. rara & Treino (s) \\
+\midrule
+\multicolumn{5}{l}{\textit{CDC Diabetes}} \\
+SVM linear (MP-I) & 0,861 & 0,463 & 0,000 & 3,0 \\
+SVM gaussiano (MP-I) & 0,846 & 0,595 & 0,210 & 23,2 \\
+Regressão logística (MP-I) & 0,862 & 0,583 & 0,158 & 0,3 \\
+kNN (MP-I) & 0,809 & 0,603 & 0,318 & 0,2 \\
+Árvore de decisão & 0,855 & 0,597 & 0,197 & 0,6 \\
+Floresta aleatória & 0,863 & 0,600 & 0,188 & 13,4 \\
+\midrule
+\multicolumn{5}{l}{\textit{Food Delivery}} \\
+SVM linear (MP-I) & 0,512 & 0,235 & 0,171 & 1,4 \\
+SVM gaussiano (MP-I) & 0,419 & 0,291 & 0,114 & 3,1 \\
+Regressão logística (MP-I) & 0,517 & 0,237 & 0,057 & 0,2 \\
+kNN (MP-I) & 0,414 & 0,322 & 0,200 & 0,0 \\
+Árvore de decisão & 0,449 & 0,319 & 0,143 & 0,1 \\
+Floresta aleatória & 0,487 & 0,309 & 0,114 & 2,2 \\
+\bottomrule
+\end{tabular}}
+
+\newcommand{\tabelaInstabilidade}{
+\begin{tabular}{llcccc}
+\toprule
+Conj. & Modelo & Discord. (\%) & Mesma raiz (\%) & Topo igual (\%) & Folhas \\
+\midrule
+CDC Diabetes & Árvore (melhor) & 5,0 & 50 & 61 & 528 $\pm$ 5 \\
+CDC Diabetes & Árvore sem limite & 15,1 & 50 & 61 & 3171 $\pm$ 23 \\
+CDC Diabetes & Floresta & 1,9 & -- & -- & -- \\
+\midrule
+Food Delivery & Árvore (melhor) & 35,9 & 100 & 91 & 228 $\pm$ 10 \\
+Food Delivery & Árvore sem limite & 52,6 & 100 & 91 & 1961 $\pm$ 22 \\
+Food Delivery & Floresta & 14,2 & -- & -- & -- \\
+\bottomrule
+\end{tabular}}
+
+\newcommand{\tabelaSignificancia}{
+\begin{tabular}{llccc}
+\toprule
+Conj. & A vs B & $\Delta$F1 (A$-$B) & IC 95\% & $p$ (McNemar) \\
+\midrule
+CDC Diabetes & Floresta vs Árvore & 0,003 & [-0,003; 0,009] & $<10^{-4}$ \\
+CDC Diabetes & Floresta vs kNN (I) & -0,003 & [-0,009; 0,004] & $<10^{-4}$ \\
+\midrule
+Food Delivery & Floresta vs Árvore & -0,010 & [-0,052; 0,032] & 0,005 \\
+Food Delivery & Floresta vs kNN (I) & -0,013 & [-0,058; 0,028] & $<10^{-4}$ \\
+\bottomrule
+\end{tabular}}
+

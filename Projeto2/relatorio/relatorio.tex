@@ -1,0 +1,297 @@
+% Mini-projeto II -- classificação com métodos tradicionais II
+% Compilar: pdflatex relatorio.tex (duas vezes). As tabelas vêm de resultados.tex, gerado por projeto2.py.
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\IfFileExists{brazilian.ldf}{\usepackage[brazilian]{babel}}{}
+\usepackage[margin=1.8cm,columnsep=0.7cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\refname}{Referências}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\setlength{\parskip}{0pt}
+
+\input{resultados.tex}
+
+\title{\textbf{Mini-projeto II: classificação com métodos tradicionais II}\\[2pt]
+\large Árvore de decisão, floresta aleatória e XGBoost}
+\author{Maria Eduarda\\[2pt]
+\small Repositório: \url{https://github.com/mesales/ia-mini-projetos} (pasta \texttt{Projeto2})}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Dados e protocolo}
+
+Foram usados os mesmos dois conjuntos do mini-projeto I (MP-I): o \textit{CDC Diabetes Health Indicators}
+(OpenML 46841; 253\,680 registros, 21 atributos, alvo binário \texttt{Diabetes\_binary}, 13,9\% de positivos)
+e o \textit{Food Delivery} do Kaggle (8\,000 pedidos, 20 atributos, alvo com 4 classes de satisfação, a menor
+com apenas 2,2\% das amostras). A divisão treino/teste (80/20, estratificada, semente 42) é \emph{a mesma do
+MP-I}: o código do Projeto 2 lê os índices salvos por \texttt{Projeto1/etapa1\_dados.py}. As métricas também são
+as mesmas: acurácia, precisão, revocação e F1 (estas três como macro-médias entre classes), revocação da classe
+rara e matriz de confusão. Todas as buscas de hiperparâmetros usam validação cruzada estratificada com $k=5$,
+aplicada só ao conjunto de treino e com F1 macro como critério, como no MP-I. A árvore foi ajustada com o treino
+inteiro; nas buscas da floresta e do XGBoost, mais caras, foi usada uma amostra estratificada de 30\,000 linhas do
+treino (no \textit{Food Delivery}, o treino todo), e o modelo escolhido foi depois reajustado no treino completo.
+
+Como árvores só comparam valores com limiares, elas não dependem da escala dos atributos: as variáveis numéricas
+entram sem padronização (o que mantém os limiares interpretáveis) e as categóricas em \textit{one-hot}.
+
+\section{Árvore de decisão}
+
+\subsection{Sobre o método}
+
+Uma árvore de decisão particiona recursivamente o espaço de atributos em regiões retangulares. Cada nó interno
+testa um único atributo contra um limiar ($x_j \le t$) e envia a amostra para um dos dois filhos; cada folha
+corresponde a uma região. Na construção (algoritmo CART), o nó com conjunto $S$ é dividido escolhendo, entre
+todos os pares $(j,t)$, o que mais reduz a impureza ponderada dos filhos,
+\begin{equation}
+\Delta = I(S) - \tfrac{|S_E|}{|S|} I(S_E) - \tfrac{|S_D|}{|S|} I(S_D),
+\end{equation}
+em que $I$ é o índice de Gini, $I_G = 1-\sum_c p_c^2$, ou a entropia, $I_H = -\sum_c p_c\log_2 p_c$, com $p_c$ a
+fração da classe $c$ no nó. Ambas valem zero num nó puro e são máximas com as classes equilibradas; a entropia
+penaliza um pouco mais nós misturados, mas na prática as duas levam a árvores parecidas. A divisão para quando
+um critério de parada é atingido (profundidade máxima, mínimo de amostras por folha, nó puro), e a folha prevê a
+classe majoritária das amostras de treino que caíram nela (a fração de cada classe serve como probabilidade).
+
+\textbf{(i) Caixa branca.} A predição é uma sequência de testes legíveis do tipo ``\texttt{HighBP} $\le 0{,}5$ e
+\texttt{GenHlth} $\le 2{,}5$'', ou seja, cada folha é uma regra \textit{se--então} que pode ser auditada. A
+estrutura pode ser desenhada (\texttt{plot\_tree}), listada em texto (\texttt{export\_text}) ou resumida pela
+importância dos atributos, a redução total de impureza que cada um proporciona. Os três primeiros níveis da
+árvore escolhida para o CDC, gerados pelo código, são:
+{\small\begin{verbatim}
+HighBP <= 0.5
+|  GenHlth <= 2.5 -> Age <= 8.5 ...
+|  GenHlth >  2.5 -> Age <= 5.5 ...
+HighBP >  0.5
+|  GenHlth <= 2.5 -> BMI <= 29.5 ...
+|  GenHlth >  2.5 -> BMI <= 31.5 ...
+\end{verbatim}}
+\noindent o que é clinicamente coerente: pressão alta, saúde geral autodeclarada ruim, idade e IMC.
+
+\textbf{(ii) Memorização.} Sem limite, a árvore continua dividindo até que cada folha seja pura, o que, em dados
+ruidosos ou com registros contraditórios, significa criar folhas com uma ou poucas amostras: o erro de treino
+vai a zero, mas as regras finais descrevem ruído. Isso é controlado por \texttt{max\_depth},
+\texttt{min\_samples\_leaf}, \texttt{min\_samples\_split}, \texttt{max\_leaf\_nodes},
+\texttt{min\_impurity\_decrease} e pela poda por custo-complexidade (\texttt{ccp\_alpha}).
+
+\textbf{(iii) Instabilidade.} A construção é gulosa e hierárquica: se dois atributos dão reduções de impureza
+quase iguais na raiz, uma pequena mudança nos dados troca o vencedor, e como todas as divisões abaixo são
+condicionadas à primeira, a árvore inteira muda. Em termos de viés--variância, a árvore profunda tem viés baixo e
+variância alta.
+
+\subsection{Implementação}
+
+\texttt{DecisionTreeClassifier} com \texttt{GridSearchCV} sobre \texttt{criterion} $\in$ \{gini, entropy\},
+\texttt{max\_depth} $\in$ \{2, 4, 6, 8, 10, 12, 15, 20, 25, 30, sem limite\} e \texttt{min\_samples\_leaf}
+$\in$ \{1, 20, 100\} (66 combinações $\times$ 5 dobras). Os escolhidos estão na Tabela~\ref{tab:param}.
+
+\begin{table}[t]
+\centering\small
+\caption{Hiperparâmetros escolhidos pela validação cruzada e tempos (s) da busca e do ajuste final no treino
+completo (CPU de 2 núcleos).}
+\label{tab:param}
+\resizebox{\columnwidth}{!}{\tabelaParametros}
+\end{table}
+
+\subsection{Experimento}
+
+A Tabela~\ref{tab:treinoteste} mostra as métricas no treino e no teste. No CDC, a árvore escolhida não tem limite
+de profundidade, mas exige pelo menos 20 amostras por folha (profundidade final 30, 5\,670 folhas). O F1 cai de
+0,660 no treino para 0,597 no teste e a acurácia de 0,878 para 0,855: há algum sobreajuste, porém moderado, e o F1
+de validação (0,602) previu bem o de teste. No \textit{Food Delivery} a evidência é clara: F1 de 0,507 no treino
+contra 0,319 no teste (acurácia 0,609 contra 0,449), com apenas 6\,400 exemplos de treino e um alvo pouco
+determinado pelos atributos (no MP-I nenhum método passou de F1 0,32).
+
+A Figura~\ref{fig:prof} mostra o mecanismo do item (ii): com folhas livres, o F1 de treino cresce continuamente
+com a profundidade e chega perto de 1, enquanto o de validação estaciona por volta da profundidade 10--15 no CDC e
+de 8--10 no \textit{Food Delivery}. A distância entre as curvas é o sobreajuste; foi o
+\texttt{min\_samples\_leaf}, e não a profundidade, que a busca usou para contê-lo.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figuras/arvore_profundidade.pdf}
+\caption{F1 macro médio nas dobras de treino e de validação em função de \texttt{max\_depth}
+(critério escolhido, \texttt{min\_samples\_leaf}=1), extraído do próprio \texttt{GridSearchCV}.}
+\label{fig:prof}
+\end{figure*}
+
+Para quantificar o item (iii), cada modelo foi treinado 20 vezes numa amostra de 20\,000 linhas do treino com
+5\% delas descartadas ao acaso, e comparado com o modelo treinado na amostra intacta
+(Tabela~\ref{tab:instab}). No CDC, a raiz alternou entre \texttt{HighBP} e \texttt{GenHlth} (10 vezes cada), e só
+61\% das posições dos três primeiros níveis mantiveram o mesmo atributo; a árvore sem limite mudou a predição de
+15\% dos exemplos de teste. A floresta, nas mesmas perturbações, mudou menos de 2\%.
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Instabilidade: média de 20 treinos com 5\% das linhas removidas. Discord.: fração do teste com predição
+diferente do modelo de referência; Topo igual: posições dos 3 primeiros níveis com o mesmo atributo.}
+\label{tab:instab}
+\resizebox{\columnwidth}{!}{\tabelaInstabilidade}
+\end{table}
+
+\section{Floresta aleatória}
+
+\subsection{Sobre o método}
+
+A floresta aleatória (Breiman, 2001) é um conjunto de $B$ árvores profundas, cada uma treinada numa amostra
+\textit{bootstrap} do treino (\textit{bagging}) e, em cada nó, escolhendo a divisão apenas entre um subconjunto
+aleatório de \texttt{max\_features} atributos. A predição é o voto (ou a média das probabilidades) das árvores.
+
+Ela ataca justamente a variância alta da árvore única. Se cada árvore tem variância $\sigma^2$ e correlação
+$\rho$ entre pares, a média de $B$ árvores tem variância
+\begin{equation}
+\rho\,\sigma^2 + \frac{1-\rho}{B}\,\sigma^2 .
+\end{equation}
+O segundo termo some ao aumentar $B$; o primeiro só diminui se as árvores forem pouco correlacionadas. O
+\textit{bootstrap} sozinho deixa as árvores parecidas (os atributos fortes, como \texttt{HighBP}, dominam as raízes
+de todas); sortear atributos em cada nó força árvores diferentes, reduzindo $\rho$. O viés continua o de uma
+árvore profunda, isto é, baixo.
+
+Vantagens: boa acurácia com pouco ajuste; estabilidade (Tabela~\ref{tab:instab}); mais árvores não causam
+sobreajuste, só custam tempo; treino trivialmente paralelo; estimativa de erro \textit{out-of-bag} sem conjunto
+de validação; dispensa padronização e lida com interações e não linearidades; fornece importância dos atributos (no CDC, IMC, idade e renda lideram, com 0,16, 0,11 e 0,10,
+enquanto na árvore única \texttt{HighBP} e \texttt{GenHlth} concentram 45\%, por ocuparem a raiz; figura
+\texttt{importancias\_floresta.svg} no repositório). A desvantagem é perder a leitura direta como regras.
+
+\subsection{Implementação}
+
+\texttt{RandomForestClassifier} com \texttt{RandomizedSearchCV} (20 sorteios, mesma validação cruzada) sobre
+\texttt{n\_estimators} $\in$ \{50, 100, 200, 300\}, \texttt{max\_depth} $\in$ \{8, 12, 16, 24, sem limite\},
+\texttt{max\_features} $\in$ \{sqrt, log2, 0,3, 0,5\} e \texttt{min\_samples\_leaf} $\in$ \{1, 2, 5, 10, 20\}.
+
+\subsection{Experimento}
+
+Com os demais hiperparâmetros fixos no melhor valor, a floresta foi treinada com 1 a 500 árvores
+(Figura~\ref{fig:arvores}). A acurácia no teste sobe rápido e depois se estabiliza: a partir de 20 árvores no CDC
+e de 100 no \textit{Food Delivery}, ela não se afasta mais de 0,005 do valor com 500 árvores. Daí em diante o custo
+cresce linearmente (no CDC, cerca de 14\,s para 100 árvores e 69\,s para 500) sem ganho.
+
+Um detalhe instrutivo: no CDC o F1 macro de teste é máximo com cerca de 10 árvores (0,606) e cai levemente
+depois (0,597 com 500), enquanto a acurácia continua subindo. Com poucas árvores o voto é ruidoso e às vezes
+favorece a classe rara; com muitas, a média das probabilidades converge e, com o limiar de 0,5, a minoria
+perde exemplos limítrofes (revocação da classe 1 cai de 0,27 com uma árvore para 0,18). Ou seja, mais árvores
+estabilizam o modelo, mas não corrigem o desbalanceamento; para isso seria preciso ajustar o limiar ou usar
+\texttt{class\_weight}.
+
+Quanto ao sobreajuste (Tabela~\ref{tab:treinoteste}), a distância treino--teste da floresta é maior que a da
+árvore: F1 0,885 contra 0,600 no CDC e ajuste perfeito (1,000) contra 0,309 no \textit{Food Delivery}. Isso é
+esperado, pois as árvores da floresta são profundas e ``decoram'' o treino; o que importa é que o desempenho de
+teste não piora com isso. No CDC a floresta tem a melhor acurácia de todos os modelos (0,863), mas o mesmo F1 da
+árvore (diferença de 0,003, IC 95\% $[-0{,}003;\,0{,}009]$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figuras/floresta_n_arvores.pdf}
+\caption{Floresta aleatória: F1 macro (treino e teste) e acurácia (teste) em função do número de árvores. A linha
+pontilhada marca a saturação: a partir dela a acurácia de teste fica a menos de 0,005 do valor com 500 árvores.}
+\label{fig:arvores}
+\end{figure*}
+
+\begin{table}[t]
+\centering\small
+\caption{Métricas no treino completo e no teste (precisão, revocação e F1 são macro-médias).}
+\label{tab:treinoteste}
+\tabelaTreinoTeste
+\end{table}
+
+\section{XGBoost}
+
+\subsection{Sobre o método}
+
+O XGBoost (Chen e Guestrin, 2016) é uma implementação de \textit{gradient boosting} com árvores. O modelo é
+aditivo, $F_M(x)=\sum_{m=1}^{M}\eta\, f_m(x)$, e as árvores são construídas \emph{em sequência}: a árvore $f_m$ é
+ajustada para corrigir os erros de $F_{m-1}$, seguindo o gradiente (e, no XGBoost, também a curvatura, por uma
+expansão de Taylor de segunda ordem) da função de perda logística. O objetivo inclui uma penalização de
+complexidade $\Omega(f)=\gamma T+\tfrac12\lambda\lVert w\rVert^2$ ($T$ folhas, pesos $w$), que define tanto o valor
+de cada folha quanto o ganho mínimo para dividir um nó. A taxa de aprendizado $\eta$ encolhe a contribuição de cada
+árvore, e \texttt{subsample} treina cada uma numa fração das linhas, ambos como regularização.
+
+A diferença essencial em relação à floresta é o tipo de erro atacado. A floresta treina árvores
+\emph{independentes e profundas} (viés baixo, variância alta) e reduz a variância pela média. O \textit{boosting}
+treina árvores \emph{rasas e dependentes} (viés alto individualmente) e reduz o viés pela soma corretiva. Por isso,
+na floresta mais árvores nunca pioram o modelo, enquanto no \textit{boosting} o número de árvores e $\eta$ são
+acoplados e, em excesso, levam ao sobreajuste; e a floresta é paralelizável entre árvores, ao passo que o
+\textit{boosting} só paraleliza dentro de cada árvore.
+
+\subsection{Implementação}
+
+\texttt{XGBClassifier} (\texttt{tree\_method=hist}) com \texttt{RandomizedSearchCV} (20 sorteios, mesma validação
+cruzada) sobre \texttt{n\_estimators} $\in [100, 800]$, \texttt{learning\_rate} log-uniforme em $[0{,}01;\,0{,}3]$,
+\texttt{max\_depth} $\in$ \{3, 4, 5, 6, 8, 10\} e \texttt{subsample} $\in$ \{0,6, \dots, 1,0\}.
+
+\subsection{Experimento}
+
+As Tabelas~\ref{tab:treinoteste} e~\ref{tab:comp} comparam o XGBoost escolhido com a floresta nas mesmas
+métricas, e a Tabela~\ref{tab:sig} testa a diferença de F1 por \textit{bootstrap} pareado do conjunto de teste
+(IC 95\%) e a diferença de erros pelo teste exato de McNemar (as mesmas funções do MP-I).
+\textcolor{red}{[Completar após rodar \texttt{projeto2.py} com o pacote \texttt{xgboost}: dizer qual método teve
+maior F1 e acurácia em cada conjunto, se o IC 95\% da diferença de F1 exclui o zero, a distância treino--teste do
+XGBoost e o tempo de busca/treino em relação à floresta.]}
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Desempenho no teste dos métodos do MP-I e do MP-II, com a mesma divisão e as mesmas métricas.}
+\label{tab:comp}
+\resizebox{\columnwidth}{!}{\tabelaComparacao}
+\end{table}
+
+\section{Discussão e comparação com o MP-I}
+
+A Tabela~\ref{tab:comp} reúne os sete métodos. No CDC, árvore, floresta, SVM gaussiano e kNN ficam todos
+entre 0,595 e 0,603 de F1; a floresta e a regressão logística têm a maior acurácia (0,863 e 0,862), mas a classe
+rara é o gargalo de todos: nenhum modelo recupera mais de um terço dos diabéticos com o limiar padrão
+(Figura~\ref{fig:cm}). As
+diferenças de F1 entre floresta, árvore e o melhor modelo do MP-I (kNN) não são significativas (Tabela~\ref{tab:sig}).
+Note que o McNemar dá $p<10^{-4}$ nessas mesmas comparações porque ele mede outra coisa: a floresta erra menos
+exemplos no total (acurácia maior), mas esses acertos extras estão na classe majoritária e quase não mexem no F1
+macro. No \textit{Food Delivery} as diferenças são pequenas frente à incerteza (IC de $\pm 0{,}04$ com apenas 35
+exemplos da classe rara no teste) e o teto de F1 $\approx 0{,}32$ parece ser dos dados, não dos métodos.
+
+Em custo, a árvore é dos modelos mais baratos (0,6\,s no CDC, com predição imediata) e é o único interpretável
+como regras; a floresta custa cerca de 20 vezes mais para treinar e não ganha F1, mas é bem mais estável e ganha
+acurácia. Ganhos de desempenho com esses métodos neste problema tendem a vir mais do tratamento do desbalanceamento
+(limiar, pesos de classe) do que da troca de classificador.
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Diferença de F1 macro no teste (A$-$B) com IC 95\% por \textit{bootstrap} pareado (500 reamostras) e
+valor-$p$ do teste exato de McNemar. (I): melhor modelo do MP-I.}
+\label{tab:sig}
+\resizebox{\columnwidth}{!}{\tabelaSignificancia}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.43\textwidth]{figuras/diabetes_cdc_matrizes_confusao.pdf}\hfill
+\includegraphics[width=0.55\textwidth]{figuras/food_delivery_matrizes_confusao.pdf}
+\caption{Matrizes de confusão no teste (contagens e fração de cada classe real). No CDC, cerca de 80\% dos
+diabéticos são classificados como não diabéticos; no \textit{Food Delivery}, a classe rara (insatisfeitos) é
+confundida sobretudo com ``neutro'' e as classes 4 e 5 estrelas se misturam.}
+\label{fig:cm}
+\end{figure*}
+
+\section{Reprodução}
+
+Com o ambiente do repositório: \texttt{python Projeto1/etapa1\_dados.py} (só se a divisão ainda não existir) e
+\texttt{python Projeto2/projeto2.py}. O script grava métricas (CSV), figuras (SVG) e o arquivo
+\texttt{relatorio/resultados.tex}, de onde vêm todas as tabelas deste relatório.
+
+\begin{thebibliography}{9}\small
+\bibitem{breiman} L. Breiman, Random forests, \textit{Machine Learning} 45, 5--32 (2001).
+\bibitem{cart} L. Breiman, J. Friedman, R. Olshen, C. Stone, \textit{Classification and Regression Trees} (1984).
+\bibitem{xgb} T. Chen, C. Guestrin, XGBoost: a scalable tree boosting system, \textit{KDD} (2016).
+\bibitem{esl} T. Hastie, R. Tibshirani, J. Friedman, \textit{The Elements of Statistical Learning}, 2.ª ed. (2009).
+\end{thebibliography}
+
+\end{document}

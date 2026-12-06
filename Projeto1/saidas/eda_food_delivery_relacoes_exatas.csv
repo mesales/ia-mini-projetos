@@ -1,0 +1,6 @@
+﻿coluna;formula;linhas_validas;casas_decimais;erro_maximo;exata
+net_effective_order_price;order_value_usd - discount_applied_usd + delivery_fee_usd;6400;2;2,842170943040401e-14;True
+total_fulfillment_time_min;estimated_prep_time_min + actual_delivery_time_min;6400;1;0,0;True
+discount_percentage;discount_applied_usd / order_value_usd * 100;6400;2;0,004994892747703261;True
+delivery_fee_ratio;delivery_fee_usd / order_value_usd;6400;4;5,000000000000143e-05;True
+delivery_speed_km_per_hr;delivery_distance_km / (actual_delivery_time_min / 60);4228;2;0,005000000000000782;True

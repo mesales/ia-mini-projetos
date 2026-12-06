@@ -1,0 +1,4 @@
+﻿order_channel;n;delivery_distance_km;actual_delivery_time_min;delivery_fee_usd;delivery_speed_km_per_hr
+Dine-In POS;1244;100,0;100,0;100,0;100,0
+Online Delivery App;4228;0,0;0,0;0,0;0,0
+Takeaway / Pickup;928;100,0;100,0;100,0;100,0

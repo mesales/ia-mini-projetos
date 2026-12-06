@@ -1,0 +1,21 @@
+﻿atributo;tipo_pandas;tipo_estatistico;valores_distintos;ausentes
+metro_city;str;categórica;12;0
+cuisine_category;str;categórica;7;0
+order_channel;str;categórica;3;0
+order_value_usd;float64;numérica contínua;4323;0
+discount_applied_usd;float64;numérica contínua;1343;0
+delivery_distance_km;float64;numérica contínua;202;0
+estimated_prep_time_min;int64;numérica discreta;41;0
+actual_delivery_time_min;float64;numérica contínua;515;0
+delivery_fee_usd;float64;numérica contínua;426;0
+restaurant_price_tier;str;categórica;3;0
+is_peak_hour;bool;binária;2;0
+weather_condition;str;categórica;4;0
+net_effective_order_price;float64;numérica contínua;4348;0
+discount_percentage;float64;numérica contínua;2414;0
+delivery_speed_km_per_hr;float64;numérica contínua;1650;0
+total_fulfillment_time_min;float64;numérica contínua;681;0
+delivery_fee_ratio;float64;numérica contínua;3395;0
+customer_spending_tier;str;categórica;4;0
+logistics_friction_index;float64;numérica contínua;674;0
+estimated_restaurant_net_margin_usd;float64;numérica contínua;2685;0
