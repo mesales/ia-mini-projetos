@@ -41,6 +41,13 @@ Instalar as dependências:
 python -m pip install -r requirements.txt
 ```
 
+## Uso de inteligência artificial
+
+O código deste repositório está sendo desenvolvido com o apoio do Claude, assistente de
+inteligência artificial da Anthropic, de forma supervisionada: cada etapa é planejada,
+revisada e autorizada pela autora antes da implementação, e os resultados são executados,
+conferidos e testados antes de seguir para a etapa seguinte.
+
 ## Autoria
 
 Maria Eduarda

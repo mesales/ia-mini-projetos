@@ -1,3 +1,0 @@
-﻿modelo_A;modelo_B;dif_F1;IC95_inf;IC95_sup;p_McNemar;significativa
-Floresta aleatória;Árvore de decisão;-0,0103;-0,0522;0,0323;0,0047;False
-Floresta aleatória;kNN (MP-I);-0,0131;-0,0579;0,0275;0,0;False
