@@ -1,0 +1,312 @@
+% =====================================================================================
+% RELATÓRIO — Mini-projeto III: visão computacional com redes neurais
+% Números: CSVs de Projeto3/saidas/ (etapas 1 a 4). Os tempos variam um pouco entre execuções.
+% Figuras: arquivos .png na mesma pasta do .tex (raiz do projeto no Overleaf), convertidos de:
+%   saidas/dados_exemplos.svg       -> dados_exemplos.png
+%   saidas/mlp_perdas.svg           -> mlp_perdas.png
+%   saidas/comparacao_perdas.svg    -> comparacao_perdas.png
+%   saidas/comparacao_matrizes.svg  -> comparacao_matrizes.png
+%   saidas/comparacao_erros.svg     -> comparacao_erros.png
+% =====================================================================================
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\IfFileExists{brazilian.ldf}{\usepackage[brazilian]{babel}}{}
+\usepackage[margin=1.8cm,columnsep=0.7cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{0.85}
+
+\title{\textbf{Mini-projeto III: visão computacional com redes neurais}\\[2pt]
+\large MLP e CNN no reconhecimento de dígitos manuscritos (MNIST)}
+\author{Maria Eduarda\\[2pt]
+\small Repositório: \url{https://github.com/mesales/ia-mini-projetos} (pasta \texttt{Projeto3})}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Este trabalho classifica os dígitos manuscritos do MNIST com duas redes neurais em PyTorch: uma rede
+totalmente conectada (MLP) com saída softmax, cuja profundidade e largura foram escolhidas numa grade de
+9 arquiteturas, e uma CNN pequena no estilo LeNet. As duas redes usam a mesma divisão dos dados, o mesmo
+otimizador (SGD) e o mesmo critério de parada. O melhor MLP (1 camada oculta de 512 neurônios) atinge
+acurácia de 0,9807 no teste; a CNN, com 6,6 vezes menos parâmetros, atinge 0,9875, uma diferença
+significativa pelo teste de McNemar ($p\approx10^{-7}$). Em troca, a CNN leva cerca de 8 vezes mais tempo
+para treinar na CPU, embora as duas façam praticamente o mesmo número de operações por imagem. O par de
+dígitos mais confundido pelo MLP, 4 e 9, tem os erros reduzidos de 18 para 8 pela CNN.
+\end{abstract}
+
+% =====================================================================================
+\section{Dados e métricas}
+% =====================================================================================
+O MNIST tem 60\,000 imagens de treino e 10\,000 de teste, de $28\times28$ pixels em tons de cinza (0 a
+255), divididas em 10 classes. A introdução do enunciado menciona também texturas, mas as seções pedem
+apenas o MNIST, que é o escopo deste trabalho.
+
+Do treino, separou-se uma validação estratificada de 10\,000 imagens (semente 42); os índices foram salvos
+e as duas redes usam exatamente a mesma divisão: 50\,000 imagens para treinar, 10\,000 para acompanhar a
+perda e escolher os hiperparâmetros, e o teste só para avaliar os modelos finais. As classes são
+quase equilibradas (Tabela~\ref{tab:contagem}): no treino, de 4\,518 imagens (dígito 5) a 5\,618 (dígito 1).
+A Figura~\ref{fig:exemplos} mostra exemplos, com variações de inclinação, espessura e forma, como o 4 de
+topo aberto ou fechado e o 7 com ou sem traço.
+
+\begin{table}[!htb]
+\centering\footnotesize
+\caption{Número de imagens por dígito em cada conjunto.}
+\label{tab:contagem}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Dígito & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+\midrule
+Treino    & 4936 & 5618 & 4965 & 5109 & 4868 & 4518 & 4932 & 5221 & 4876 & 4957 \\
+Validação & 987  & 1124 & 993  & 1022 & 974  & 903  & 986  & 1044 & 975  & 992 \\
+Teste     & 980  & 1135 & 1032 & 1010 & 982  & 892  & 958  & 1028 & 974  & 1009 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.62\columnwidth]{dados_exemplos.png}
+\caption{Exemplos do treino, um dígito por linha.}
+\label{fig:exemplos}
+\end{figure}
+
+Os pixels foram levados a $[0,1]$ e normalizados por $(x-\mu)/\sigma$, com média $\mu=0{,}1308$ e desvio
+$\sigma=0{,}3082$ calculados só nas 50\,000 imagens de treino, para que a validação e o teste não influenciem
+o pré-processamento. A média baixa reflete que a maior parte de cada imagem é fundo (pixel 0).
+
+As métricas são a acurácia, a precisão, a revocação e o F1 em média macro e a matriz de confusão. Com
+classes quase equilibradas, as médias macro ficam muito próximas da acurácia.
+
+\textbf{Treino comum.} As duas redes minimizam a entropia cruzada com SGD puro (sem momento), taxa de
+aprendizado $\eta=0{,}1$, lotes de 128 imagens embaralhados a cada época e 20 épocas. Ao fim de cada época
+mede-se a perda de validação, e o modelo final fica com os pesos da época de menor perda de validação. Os
+pesos iniciais e a ordem dos lotes são fixados por semente; o treino foi feito em CPU, e os tempos incluem
+a avaliação da validação a cada época.
+
+% =====================================================================================
+\section{MLP com softmax}
+% =====================================================================================
+
+\subsection{Sobre o método}
+Numa rede de alimentação direta, cada camada oculta transforma o vetor de entrada por
+$\mathbf{h}=\mathrm{ReLU}(W\mathbf{x}+\mathbf{b})$, em que $W$ e $\mathbf{b}$ são os pesos e vieses
+aprendidos e $\mathrm{ReLU}(z)=\max(0,z)$ é a não linearidade que permite à rede representar fronteiras
+não lineares (sem ela, várias camadas lineares equivalem a uma só). A camada de saída produz 10 valores
+$z_k$, transformados em probabilidades pela softmax, $p_k=e^{z_k}/\sum_j e^{z_j}$; a perda é a entropia
+cruzada $-\log p_y$ da classe correta. Os gradientes são calculados por retropropagação, e o SGD atualiza
+os pesos por $\mathbf{w}\leftarrow\mathbf{w}-\eta\nabla L$ a cada lote. Na implementação, a softmax fica
+dentro da função de perda (\texttt{CrossEntropyLoss}), que é numericamente mais estável; para prever,
+basta a maior saída, pois a softmax não muda a ordem.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{mlp_perdas.png}
+\caption{MLP: perda (entropia cruzada, escala log) por época no treino (contínua) e na validação
+(tracejada), um painel por número de camadas ocultas e uma cor por largura. O pontilhado marca a época
+escolhida do modelo final.}
+\label{fig:mlp}
+\end{figure*}
+
+\textbf{Estrutura espacial.} O MLP achata a imagem $28\times28$ num vetor de 784 números. Cada neurônio
+da primeira camada tem um peso para cada pixel, sem nenhuma noção de vizinhança: se os pixels de todas as
+imagens fossem embaralhados com a mesma permutação, o problema seria equivalente para o MLP. Por isso,
+um mesmo traço deslocado de poucos pixels ativa pesos completamente diferentes, e a rede precisa aprender
+cada padrão em cada posição separadamente.
+
+\subsection{Implementação}
+O número de camadas ocultas (1, 2 ou 3) e o de neurônios por camada (128, 256 ou 512, iguais em todas
+as camadas) foram tratados como hiperparâmetros numa grade de 9 arquiteturas, todas com ReLU e SGD. A
+escolhida é a de menor perda de validação.
+
+\subsection{Experimento}
+A Tabela~\ref{tab:busca} mostra a busca, e a Figura~\ref{fig:mlp}, a perda por época de cada modelo. A
+arquitetura escolhida foi a de \textbf{1 camada oculta com 512 neurônios} (perda de validação de 0,0684 na
+época 15). A escolha deve ser lida com cautela: as cinco melhores arquiteturas ficam a até 0,006 de perda
+umas das outras, e cada uma foi treinada com uma só semente. Ainda assim, há um padrão claro nas curvas:
+as redes mais profundas reduzem a perda de treino mais depressa, atingem o mínimo da validação mais cedo
+(épocas 7 e 8 com 3 camadas) e depois sobreajustam. Com 3 camadas de 512, a perda de treino chega a 0,0006
+na época 20, enquanto a de validação sobe de 0,074 (época 8) para 0,085. Com uma camada, a validação
+ainda melhora até a época 15. Com SGD puro e 20 épocas, mais profundidade não trouxe ganho, e a rede de
+uma camada também é a mais rápida entre as mais largas.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Busca do MLP, ordenada pela perda de validação: parâmetros, época de menor perda, perda e F1
+macro de validação e tempo de treino (20 épocas).}
+\label{tab:busca}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Camadas & Parâm. & Época & Perda & F1 & Tempo (s) \\
+\midrule
+$1\times512$ & 407\,050 & 15 & \textbf{0,0684} & 0,9809 & 14,4 \\
+$2\times256$ & 269\,322 & 12 & 0,0722 & 0,9803 & 15,0 \\
+$1\times256$ & 203\,530 & 15 & 0,0733 & 0,9789 & 9,8 \\
+$2\times512$ & 669\,706 & 11 & 0,0737 & 0,9787 & 26,2 \\
+$3\times512$ & 932\,362 & 8  & 0,0741 & 0,9798 & 37,9 \\
+$3\times256$ & 335\,114 & 8  & 0,0778 & 0,9779 & 17,8 \\
+$1\times128$ & 101\,770 & 15 & 0,0787 & 0,9774 & 9,8 \\
+$2\times128$ & 118\,282 & 8  & 0,0829 & 0,9763 & 8,6 \\
+$3\times128$ & 134\,794 & 7  & 0,0881 & 0,9744 & 10,2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No teste, o MLP escolhido tem acurácia de 0,9807 e F1 macro de 0,9806, contra 0,9989 e 0,9990 no treino
+(perda de 0,011 no treino e 0,062 no teste): há algum sobreajuste, contido pela escolha da época. A matriz
+de confusão está na Figura~\ref{fig:matrizes}. Os pares mais confundidos são \textbf{4 e 9} (18 trocas: 10
+vezes 4$\to$9 e 8 vezes 9$\to$4), 2 e 7 (13), 3 e 9 (11), 2 e 8 (10) e 7 e 9 (10), e os dígitos com mais
+erros são o 9 (28) e o 8 (24). São pares cujas formas coincidem em quase todos os pixels e diferem num
+detalhe local: o 4 com o topo fechado vira um 9, um 2 com a curva pouco marcada lembra um 7, e o 3 e o 9
+dividem a curva da direita. Como o MLP compara posições de pixels, e não traços, pequenas variações de
+inclinação ou de fechamento bastam para mover a imagem para a outra classe.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{comparacao_matrizes.png}
+\caption{Matrizes de confusão no teste (linhas: dígito real; colunas: dígito previsto). Só os erros
+recebem cor, na mesma escala nas duas matrizes.}
+\label{fig:matrizes}
+\end{figure*}
+
+% =====================================================================================
+\section{Redes convolucionais}
+% =====================================================================================
+
+\subsection{Sobre o método}
+\textbf{Convolução.} Uma camada convolucional desliza um filtro pequeno (aqui, $5\times5$) sobre a imagem
+e calcula, em cada posição, a soma ponderada da janela,
+$S(i,j)=\sum_{a}\sum_{b} I(i+a,\,j+b)\,K(a,b)+b_0$.\footnote{Como no PyTorch, é a correlação cruzada;
+como o filtro é aprendido, a diferença para a convolução com o filtro invertido não importa.} O resultado
+é um \emph{mapa de características}, alto onde a janela se parece com o padrão do filtro (um traço
+inclinado, uma borda, uma curva). Com vários filtros, obtêm-se vários mapas (canais), e a camada seguinte
+combina esses canais em padrões maiores.
+
+\textbf{Compartilhamento de pesos.} O mesmo filtro é usado em todas as posições. Assim, um filtro
+$5\times5$ tem só 26 parâmetros (25 pesos e um viés), qualquer que seja o tamanho da imagem, enquanto
+um neurônio do MLP tem 784. Além disso, a operação é equivariante à translação: deslocar o dígito desloca
+o mapa da mesma quantidade, e um padrão aprendido numa posição é reconhecido em todas.
+
+\textbf{Pooling.} O \emph{max pooling} $2\times2$ guarda o maior valor de cada bloco $2\times2$ do mapa.
+Ele reduz a resolução à metade (e o custo das camadas seguintes) e torna a saída pouco sensível a
+deslocamentos de um pixel.
+
+\subsection{Implementação}
+A rede segue a LeNet: convolução com 6 filtros $5\times5$ (com 2 pixels de borda, $28\times28$ mantido),
+\emph{max pooling} ($6\times14\times14$), convolução com 16 filtros $5\times5$ ($16\times10\times10$),
+\emph{max pooling} ($16\times5\times5=400$ valores) e camadas lineares de 120, 84 e 10 neurônios, com
+ReLU. São 61\,706 parâmetros: 156 e 2\,416 nas convoluções e 59\,134 nas camadas lineares. A LeNet original
+usava sigmoide e pooling por média; ReLU e \emph{max pooling} foram usados por treinarem melhor com SGD e
+por manterem a mesma ativação do MLP, de modo que a comparação isola a arquitetura. Os tamanhos são os
+clássicos, sem busca de hiperparâmetros, e o treino é idêntico ao do MLP.
+
+\subsection{Experimento}
+A Figura~\ref{fig:perdas} mostra a perda por época da CNN, junto com a do MLP escolhido. A CNN cai mais
+depressa: a perda de validação é de 0,078 já na segunda época e chega ao mínimo, 0,0459, na época 6. Depois
+ela oscila entre 0,046 e 0,087, enquanto a de treino continua caindo até cerca de 0,005. A oscilação vem
+do SGD com taxa fixa; guardar os pesos da melhor época protege contra ela, mas a época 6 não se destaca
+das épocas 9, 11 e 12, que ficam a menos de 0,004.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\columnwidth]{comparacao_perdas.png}
+\caption{Perda por época (escala log) do MLP escolhido e da CNN, no treino (contínua) e na validação
+(tracejada). O ponto marca a época escolhida pela validação.}
+\label{fig:perdas}
+\end{figure}
+
+No teste, a CNN tem acurácia de 0,9875 e F1 macro de 0,9874, contra 0,9932 e 0,9932 no treino, com perda
+de 0,023 no treino e 0,037 no teste. Os pares mais confundidos passam a ser 2 e 7 (10 trocas), 4 e 9 (8),
+3 e 8 (7), 7 e 9 (7) e 0 e 6 (6); o 8 continua difícil (28 erros), mas os demais dígitos têm de 3 a 17
+erros (Figura~\ref{fig:matrizes}).
+
+% =====================================================================================
+\section{Comparação}
+% =====================================================================================
+A Tabela~\ref{tab:comparacao} reúne desempenho, tamanho e custo. \textbf{Desempenho:} a CNN erra 125
+imagens do teste, contra 193 do MLP. Pelo teste exato de McNemar, que considera só as imagens em que um
+modelo acerta e o outro erra (48 em que só o MLP acerta e 116 em que só a CNN acerta), a diferença é
+significativa ($p=1{,}1\times10^{-7}$). A CNN também generaliza melhor: tem perda de treino maior que a do
+MLP (0,023 contra 0,011) e perda de teste menor (0,037 contra 0,062).
+
+\begin{table}[!htb]
+\centering\small
+\caption{MLP escolhido e CNN: desempenho no teste, tamanho e custo de treino (20 épocas, CPU).}
+\label{tab:comparacao}
+\begin{tabular}{lrr}
+\toprule
+ & MLP ($1\times512$) & CNN (LeNet) \\
+\midrule
+Acurácia          & 0,9807 & \textbf{0,9875} \\
+Precisão macro    & 0,9807 & \textbf{0,9875} \\
+Revocação macro   & 0,9806 & \textbf{0,9874} \\
+F1 macro          & 0,9806 & \textbf{0,9874} \\
+Erros no teste    & 193 & \textbf{125} \\
+Perda treino / teste & 0,011 / 0,062 & 0,023 / 0,037 \\
+\midrule
+Parâmetros            & 407\,050 & \textbf{61\,706} \\
+Operações por imagem  & 406\,528 & 416\,520 \\
+Melhor época          & 15 & 6 \\
+Tempo de treino (s)   & \textbf{14,4} & 112,1 \\
+Tempo por época (s)   & \textbf{0,72} & 5,61 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Parâmetros e tempo.} A CNN tem 6,6 vezes menos parâmetros, mas faz praticamente o mesmo número de
+multiplicações e somas por imagem (cerca de 0,41 milhão nas duas), porque cada filtro é reaplicado em
+centenas de posições. Mesmo assim, ela levou 112\,s para treinar, contra 14\,s do MLP (7,8 vezes mais). A
+explicação provável é a eficiência na CPU: o MLP é uma única multiplicação de matrizes grande, operação
+muito otimizada, enquanto a convolução e o pooling com poucos canais aproveitam pior o processador; os
+tempos por camada não foram medidos. Por outro lado, a CNN chegou à melhor validação na época 6, e um
+treino mais curto reduziria essa diferença.
+
+\textbf{Por que a CNN erra menos.} A Figura~\ref{fig:erros} mostra imagens do teste que o MLP trocou nos
+três pares em que mais errou. Em vários casos, o que separa as classes é um detalhe local, como o topo
+fechado do 9 ou a curva do 2, e a CNN, que detecta traços locais em qualquer posição, acerta a classe
+(em verde). As trocas entre 4 e 9 caem de 18 para 8. Algumas imagens são ambíguas até para uma pessoa, e
+nelas as duas redes erram.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\columnwidth]{comparacao_erros.png}
+\caption{Imagens do teste trocadas pelo MLP nos pares 4--9, 2--7 e 3--9, com a classe real e as
+previstas pelo MLP e pela CNN. Em verde, as que a CNN acertou.}
+\label{fig:erros}
+\end{figure}
+
+\textbf{Limitações.} Cada rede foi treinada uma única vez: o McNemar compara estes dois modelos treinados,
+mas não mede a variação entre treinos com outras sementes, e as diferenças entre as arquiteturas do MLP
+na Tabela~\ref{tab:busca} são menores que essa variação provável. A taxa de aprendizado e o número de
+épocas foram fixados, e não ajustados, e a CNN não passou por busca de hiperparâmetros. Os tempos foram
+medidos numa CPU comum e variam alguns por cento entre execuções.
+
+% =====================================================================================
+\section{Conclusão}
+% =====================================================================================
+O MLP com uma camada oculta de 512 neurônios já classifica o MNIST com 98,1\% de acurácia, mas, por achatar
+a imagem, aprende pixels em posições fixas e confunde dígitos que diferem em detalhes locais, como 4 e 9.
+A CNN no estilo LeNet, com convolução, compartilhamento de pesos e pooling, chega a 98,8\% com 6,6 vezes
+menos parâmetros e generaliza melhor, com uma diferença significativa no mesmo teste. Na CPU, porém, ela
+custa cerca de 8 vezes mais tempo de treino. Os próximos passos seriam repetir os treinos com várias
+sementes, ajustar a taxa de aprendizado (ou usar momento) e aplicar \emph{data augmentation} com pequenos
+deslocamentos e rotações.
+
+\end{document}

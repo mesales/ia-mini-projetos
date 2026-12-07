@@ -8,7 +8,7 @@ de atividades e projetos de Inteligência Artificial.
 
 - projeto1: primeiro projeto (instruções de execução em `Projeto1/README.md`).
 - projeto2: segundo projeto (instruções de execução em `Projeto2/README.md`).
-- projeto3: terceiro projeto.
+- projeto3: terceiro projeto (instruções de execução em `Projeto3/README.md`).
 
 ## Tecnologias utilizadas
 
