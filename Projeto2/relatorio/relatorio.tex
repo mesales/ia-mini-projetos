@@ -16,6 +16,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{stfloats}  % permite [b] em tabelas e figuras de largura total
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
@@ -25,6 +26,9 @@
 \renewcommand{\thesubsection}{\Alph{subsection}}
 \setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
 \setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{0.85}
 
 \title{\textbf{Mini-projeto II: classificação com métodos tradicionais II}\\[2pt]
 \large Árvore de decisão, floresta aleatória e XGBoost}
@@ -113,11 +117,50 @@ menor que o desvio entre os \textit{folds}; a escolha da profundidade 20 está d
 contra 0,328), porque \texttt{min\_samples\_leaf}~=~20 já limita a memorização e a curva fica plana a
 partir da profundidade 15.
 
-Para medir a instabilidade (item iii), a melhor árvore foi reajustada 10 vezes, cada uma sem 5\% das
-linhas da subamostra de busca. No CDC, a raiz e os atributos dos 3 primeiros níveis não mudaram, mas
-14,8\% das previsões no teste mudaram, em média: a instabilidade está nos níveis profundos. No Food
-Delivery, a raiz se manteve, os atributos dos 3 primeiros níveis mudaram (índice de Jaccard médio de
-0,72) e 38,5\% das previsões mudaram.
+\begin{table*}[b]
+\centering\small
+\caption{Hiperparâmetros escolhidos, F1 macro de validação (média dos 5 \textit{folds}) e tempos:
+busca, ajuste final no treino completo e um ajuste na validação cruzada.}
+\label{tab:hiper}
+\begin{tabular}{llrrrr}
+\toprule
+Método & Hiperparâmetros & F1 (VC) & Busca (s) & Ajuste final (s) & 1 ajuste na VC (s) \\
+\midrule
+\multicolumn{6}{l}{\textit{CDC}} \\
+Árvore   & entropy, prof.\ 20, folha 1                      & 0,600 & 6   & 1,2  & --- \\
+Floresta & 500 árvores, prof.\ 16, feat.\ 0,5, folha 2      & 0,580 & 56  & 58,0 & 6,30 \\
+XGBoost  & 100 rodadas, $\eta$ 0,3, prof.\ 6, subs.\ 0,8    & 0,601 & 41  & 1,2  & 0,46 \\
+\midrule
+\multicolumn{6}{l}{\textit{Food Delivery}} \\
+Árvore   & entropy, sem limite, folha 20                    & 0,381 & 6   & 0,08 & --- \\
+Floresta & 100 árvores, sem limite, feat.\ 0,3, folha 2     & 0,328 & 111 & 0,54 & 3,21 \\
+XGBoost  & 200 rodadas, $\eta$ 0,2, prof.\ 10, subs.\ 0,7   & 0,345 & 298 & 3,89 & 12,30 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\caption{Métricas no treino e no teste (precisão, revocação e F1 em média macro; Rara = revocação da
+classe rara). Em negrito, o melhor F1 de teste do mini-projeto II em cada conjunto.}
+\label{tab:metricas}
+\begin{tabular}{llrrrrrrrrrr}
+\toprule
+ & & \multicolumn{5}{c}{CDC} & \multicolumn{5}{c}{Food Delivery} \\
+\cmidrule(lr){3-7}\cmidrule(lr){8-12}
+Método & Conj. & Acur. & Prec. & Rev. & F1 & Rara & Acur. & Prec. & Rev. & F1 & Rara \\
+\midrule
+Linha de base & teste  & 0,861 & 0,430 & 0,500 & 0,463 & 0     & 0,509 & 0,127 & 0,250 & 0,169 & 0 \\
+\midrule
+Árvore   & treino & 0,940 & 0,921 & 0,815 & 0,857 & 0,641 & 0,592 & 0,577 & 0,464 & 0,496 & 0,338 \\
+         & teste  & 0,825 & 0,611 & 0,591 & \textbf{0,599} & 0,266 & 0,478 & 0,364 & 0,320 & 0,328 & 0,086 \\
+Floresta & treino & 0,910 & 0,916 & 0,689 & 0,746 & 0,384 & 0,993 & 0,996 & 0,966 & 0,980 & 0,885 \\
+         & teste  & 0,865 & 0,713 & 0,571 & 0,589 & 0,164 & 0,494 & 0,386 & 0,305 & 0,300 & 0,086 \\
+XGBoost  & treino & 0,877 & 0,781 & 0,603 & 0,634 & 0,223 & 1,000 & 1,000 & 1,000 & 1,000 & 1,000 \\
+         & teste  & 0,864 & 0,707 & 0,577 & 0,597 & 0,179 & 0,469 & 0,406 & 0,336 & \textbf{0,350} & 0,200 \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \begin{figure*}[t]
 \centering
@@ -127,6 +170,12 @@ Delivery, a raiz se manteve, os atributos dos 3 primeiros níveis mudaram (índi
 tracejado marca a profundidade escolhida.}
 \label{fig:profundidade}
 \end{figure*}
+
+Para medir a instabilidade (item iii), a melhor árvore foi reajustada 10 vezes, cada uma sem 5\% das
+linhas da subamostra de busca. No CDC, a raiz e os atributos dos 3 primeiros níveis não mudaram, mas
+14,8\% das previsões no teste mudaram, em média: a instabilidade está nos níveis profundos. No Food
+Delivery, a raiz se manteve, os atributos dos 3 primeiros níveis mudaram (índice de Jaccard médio de
+0,72) e 38,5\% das previsões mudaram.
 
 % =====================================================================================
 \section{Floresta aleatória}
@@ -205,68 +254,13 @@ A Tabela~\ref{tab:hiper} compara o custo e a Tabela~\ref{tab:metricas}, as métr
 (McNemar $p=0{,}37$). O que pesa é o custo: o ajuste final leva 1,2\,s contra 58\,s da floresta, cada
 ajuste na validação cruzada é 14 vezes mais rápido e a predição, 20 vezes. Ele também sobreajusta menos
 (F1 de treino de 0,634 contra 0,746). \textbf{Food Delivery:} o XGBoost tem F1 macro 0,050 maior
-(IC 95\%: +0,013 a +0,089) e encontra 7 dos 35 insatisfeitos, contra 3 da floresta; mas a acurácia é
+(IC 95\%: +0,013 a +0,089) e encontra 7 dos 35 insatisfeitos, contra 3 da floresta (Figura~\ref{fig:matrizes}); mas a acurácia é
 0,025 menor, e o McNemar ($p=0{,}018$) indica que a floresta acerta mais casos. Aqui o XGBoost é o mais
 caro: com 4 classes, cada rodada constrói 4 árvores, o que dá 800 árvores de profundidade 10.
 
-Medindo o modelo final com só as primeiras $n$ rodadas, vê-se o viés sendo reduzido rodada a rodada: no
-Food Delivery, o F1 de treino chega a 1,0 por volta de 100 rodadas, o F1 de teste continua subindo
-devagar (de 0,304 com 10 rodadas para 0,350) e a acurácia de teste cai (de 0,510 para 0,469). As
-rodadas extras se concentram nos erros das classes difíceis.
-
-\begin{table}[t]
-\centering\small
-\caption{Hiperparâmetros escolhidos, F1 macro de validação (média dos 5 \textit{folds}) e tempos (s):
-busca, ajuste final no treino completo e um ajuste na validação cruzada.}
-\label{tab:hiper}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llrrrr}
-\toprule
-Método & Hiperparâmetros & VC & Busca & Final & 1 ajuste \\
-\midrule
-\multicolumn{6}{l}{\textit{CDC}} \\
-Árvore   & entropy, prof.\ 20, folha 1           & 0,600 & 6   & 1,2  & --- \\
-Floresta & 500, prof.\ 16, feat.\ 0,5, folha 2  & 0,580 & 56  & 58,0 & 6,30 \\
-XGBoost  & 100, $\eta$ 0,3, prof.\ 6, subs.\ 0,8 & 0,601 & 41  & 1,2  & 0,46 \\
-\midrule
-\multicolumn{6}{l}{\textit{Food Delivery}} \\
-Árvore   & entropy, sem limite, folha 20         & 0,381 & 6   & 0,08 & --- \\
-Floresta & 100, sem limite, feat.\ 0,3, folha 2 & 0,328 & 111 & 0,54 & 3,21 \\
-XGBoost  & 200, $\eta$ 0,2, prof.\ 10, subs.\ 0,7 & 0,345 & 298 & 3,89 & 12,30 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-% =====================================================================================
-\section{Comparação}
-% =====================================================================================
-
-\begin{table*}[t]
-\centering\small
-\caption{Métricas no treino e no teste (precisão, revocação e F1 em média macro; Rara = revocação da
-classe rara). Em negrito, o melhor F1 de teste do mini-projeto II em cada conjunto.}
-\label{tab:metricas}
-\begin{tabular}{llrrrrrrrrrr}
-\toprule
- & & \multicolumn{5}{c}{CDC} & \multicolumn{5}{c}{Food Delivery} \\
-\cmidrule(lr){3-7}\cmidrule(lr){8-12}
-Método & Conj. & Acur. & Prec. & Rev. & F1 & Rara & Acur. & Prec. & Rev. & F1 & Rara \\
-\midrule
-Linha de base & teste  & 0,861 & 0,430 & 0,500 & 0,463 & 0     & 0,509 & 0,127 & 0,250 & 0,169 & 0 \\
-\midrule
-Árvore   & treino & 0,940 & 0,921 & 0,815 & 0,857 & 0,641 & 0,592 & 0,577 & 0,464 & 0,496 & 0,338 \\
-         & teste  & 0,825 & 0,611 & 0,591 & \textbf{0,599} & 0,266 & 0,478 & 0,364 & 0,320 & 0,328 & 0,086 \\
-Floresta & treino & 0,910 & 0,916 & 0,689 & 0,746 & 0,384 & 0,993 & 0,996 & 0,966 & 0,980 & 0,885 \\
-         & teste  & 0,865 & 0,713 & 0,571 & 0,589 & 0,164 & 0,494 & 0,386 & 0,305 & 0,300 & 0,086 \\
-XGBoost  & treino & 0,877 & 0,781 & 0,603 & 0,634 & 0,223 & 1,000 & 1,000 & 1,000 & 1,000 & 1,000 \\
-         & teste  & 0,864 & 0,707 & 0,577 & 0,597 & 0,179 & 0,469 & 0,406 & 0,336 & \textbf{0,350} & 0,200 \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{p2_matrizes_confusao.png}
+\includegraphics[width=0.85\textwidth]{p2_matrizes_confusao.png}
 \caption{Matrizes de confusão no teste. Linhas: classe real; colunas: classe prevista; cada célula
 mostra a contagem e a fração da classe real.}
 \label{fig:matrizes}
@@ -280,6 +274,15 @@ revocação da classe rara. Cinza: mini-projeto I; cores: mini-projeto II; trace
 \label{fig:painel}
 \end{figure*}
 
+Medindo o modelo final com só as primeiras $n$ rodadas, vê-se o viés sendo reduzido rodada a rodada: no
+Food Delivery, o F1 de treino chega a 1,0 por volta de 100 rodadas, o F1 de teste continua subindo
+devagar (de 0,304 com 10 rodadas para 0,350) e a acurácia de teste cai (de 0,510 para 0,469). As
+rodadas extras se concentram nos erros das classes difíceis.
+
+% =====================================================================================
+\section{Comparação}
+% =====================================================================================
+
 A Tabela~\ref{tab:metricas} e as Figuras~\ref{fig:matrizes} e~\ref{fig:painel} resumem os resultados.
 A Tabela~\ref{tab:significancia} compara o melhor método do mini-projeto II em cada conjunto com os
 outros dois e com o melhor do mini-projeto I ($k$NN), usando os mesmos testes pareados do mini-projeto
@@ -287,24 +290,7 @@ I: um intervalo de confiança de 95\% para a diferença de F1 macro por \textit{
 reamostragens do teste) e o teste exato de McNemar, que compara os casos em que só um dos modelos acerta
 e, portanto, mede a diferença de acurácia.
 
-\textbf{CDC.} A árvore tem o maior F1 macro do mini-projeto II (0,599), mas a diferença para o XGBoost
-(0,002) não é significativa, e a vantagem sobre a floresta (0,010) é pequena. Ela vem de prever mais a
-classe positiva (revocação da classe rara de 0,266 contra 0,164 e 0,179), à custa de 4 pontos de
-acurácia: os McNemar significativos indicam que floresta e XGBoost acertam mais casos. O $k$NN do
-mini-projeto I (0,603) continua à frente, sem diferença significativa em F1. Os sete métodos ficam entre
-0,583 e 0,603, exceto o SVM linear: sem pesos por classe, nenhum passa de 32\% de revocação dos
-diabéticos.
-
-\textbf{Food Delivery.} O XGBoost tem o maior F1 macro dos sete métodos (0,350) e a maior revocação da
-classe rara (0,200, empatado com o $k$NN). Ele é significativamente melhor que a floresta, mas não se
-distingue da árvore (IC de $-0{,}022$ a $+0{,}068$) nem do $k$NN (IC de $-0{,}011$ a $+0{,}067$); o
-McNemar contra o $k$NN indica que o XGBoost acerta mais casos (acurácia 0,056 maior). Nenhum método
-passa da acurácia da linha de base de forma relevante, o que é coerente com a forte sobreposição das
-classes: \textit{Delighted} e \textit{Satisfied} são confundidas por todos os modelos
-(Figura~\ref{fig:matrizes}), e só 35 casos de \textit{Dissatisfied} no teste tornam a revocação dessa
-classe muito instável (cada caso vale 2,9 pontos).
-
-\begin{table}[t]
+\begin{table}[!htb]
 \centering\small
 \caption{Melhor método do mini-projeto II contra os demais, no teste: diferença de F1 macro (IC 95\% por
 \textit{bootstrap}) e $p$ do teste de McNemar.}
@@ -325,7 +311,27 @@ Food & XGBoost $-$ Árvore   & 0,023 ($-$0,022; 0,068)  & 0,59 \\
 \end{tabular}
 \end{table}
 
-\paragraph{Conclusão.} A árvore é legível, mas sobreajusta e é instável; a floresta corrige a
+\textbf{CDC.} A árvore tem o maior F1 macro do mini-projeto II (0,599), mas a diferença para o XGBoost
+(0,002) não é significativa, e a vantagem sobre a floresta (0,010) é pequena. Ela vem de prever mais a
+classe positiva (revocação da classe rara de 0,266 contra 0,164 e 0,179), à custa de 4 pontos de
+acurácia: os McNemar significativos indicam que floresta e XGBoost acertam mais casos. O $k$NN do
+mini-projeto I (0,603) continua à frente, sem diferença significativa em F1. Os sete métodos ficam entre
+0,583 e 0,603, exceto o SVM linear: sem pesos por classe, nenhum passa de 32\% de revocação dos
+diabéticos.
+
+\textbf{Food Delivery.} O XGBoost tem o maior F1 macro dos sete métodos (0,350) e a maior revocação da
+classe rara (0,200, empatado com o $k$NN). Ele é significativamente melhor que a floresta, mas não se
+distingue da árvore (IC de $-0{,}022$ a $+0{,}068$) nem do $k$NN (IC de $-0{,}011$ a $+0{,}067$); o
+McNemar contra o $k$NN indica que o XGBoost acerta mais casos (acurácia 0,056 maior). Nenhum método
+passa da acurácia da linha de base de forma relevante, o que é coerente com a forte sobreposição das
+classes: \textit{Delighted} e \textit{Satisfied} são confundidas por todos os modelos
+(Figura~\ref{fig:matrizes}), e só 35 casos de \textit{Dissatisfied} no teste tornam a revocação dessa
+classe muito instável (cada caso vale 2,9 pontos).
+
+% =====================================================================================
+\section{Conclusão}
+% =====================================================================================
+A árvore é legível, mas sobreajusta e é instável; a floresta corrige a
 instabilidade, mas, sem pesos por classe, troca revocação das classes raras por acurácia; o XGBoost
 reduz o viés e, no CDC, entrega o mesmo desempenho da floresta a uma fração do custo. Em F1 macro, as
 diferenças entre os melhores métodos dos dois projetos são pequenas e, na maioria, não significativas.
